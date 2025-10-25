@@ -1,0 +1,34 @@
+# DeepEyes: Incentivizing "Thinking with Images" via Reinforcement Learning
+
+Ziwei Zheng $^{1,2*}$ , Michael Yang $^{1*}$ , Jack Hong $^{1*}$ , Chenxiao Zhao $^{1*}$ , Guohai Xu $^{1}$ , Le Yang $^{2}$ , Chao Shen $^{2}$ , Xing Yu $^{1}$
+
+$^{1}$ Xiaohongshu Inc.,  $^{2}$  Xi'an Jiaotong University   $^{*}$ Equal contribution, Random order   $^{†}$  Main Code Contributor   $^{‡}$  Corresponding Author
+
+Project Homepage
+
+$^{†}$ chenxiao2, xuguohai@xiaohongshu.com, yangle15@xjtu.edu.cn, ziwei.zheng@stu.xjtu.edu.cn, {yangminghao199, jaaackhong}@gmail.com
+
+# Abstract
+
+Large Vision- Language Models (VLMs) have shown strong capabilities in multimodal understanding and reasoning, yet they are primarily constrained by text- based reasoning processes. However, achieving seamless integration of visual and textual reasoning which mirrors human cognitive processes remains a significant challenge. In particular, effectively incorporating advanced visual input processing into reasoning mechanisms is still an open question. Thus, in this paper, we explore the interleaved multimodal reasoning paradigm and introduce DeepEyes, a model with "thinking with images" capabilities incentivized through end- to- end reinforcement learning without the need for cold- start SFT. Notably, this ability emerges natively within the model itself, leveraging its inherent grounding ability as a tool instead of depending on separate specialized models. Specifically, we propose a tool- use- oriented data selection mechanism and a reward strategy to encourage successful tool- assisted reasoning trajectories. DeepEyes achieves significant performance gains on fine- grained perception and reasoning benchmarks and also demonstrates improvement in grounding, hallucination, and mathematical reasoning tasks. Interestingly, we observe the distinct evolution of tool- calling behavior from initial exploration to efficient and accurate exploitation, and diverse thinking patterns that closely mirror human visual reasoning processes. Code is available at https://github.com/Virusan- Agent/DeepEyes.
+
+# 1 Introduction
+
+Recent advances in Vision- Language Models (VLMs) have enabled deeper reasoning over multimodal inputs by adopting long Chain- of- Thought (CoT) approaches [1, 2, 3], allowing these models to handle more complex tasks. However, these models still primarily rely on text- based reasoning, with their thought processes largely confined to the language modality. In contrast, human reasoning naturally combines vision and cognition, thinking with images by extracting information through sequential visual fixations, which support more accurate perceptual decision- making, being essential for survival in early human evolution [4]. While some recent works have proposed pre- defined
+
+Figure 1: Interleaved Multi-modal Chain-of-Thought (iMCoT). DeepEyes is incentivized to perform active perception throughout the reasoning process with end-to-end reinforcement learning. workflow-based strategies to incorporate visual information into CoT reasoning [5, 6], the modular designs suffer from suboptimal performance [7].
+
+In the recent milestone development, the OpenAI o3 model [8], visual information has been successfully integrated as a dynamic element in the reasoning process. The o3 transcends the language- modality confinement by extending reasoning capability to "thinking with images" like humans. Additionally, it resolves the coordination limitations by combining textual CoT and image manipulation tools in a naturally interleaved fashion during the CoT process. This approach enables a new axis for test- time compute scaling by seamlessly integrating visual and textual reasoning, representing a meaningful advancement toward true multimodal reasoning. However, the inner mechanism still remains undisclosed to the open- source community.
+
+In this paper, we introduce DeepEyes, a model with "thinking with images" ability, which is incentivized through end- to- end reinforcement learning. This capability emerges natively without relying on separate specialized models. It is directly guided by outcome reward signals, thereby eliminating the need for cold- start supervised fine- tuning by previous methods. Specifically, we encapsulate the model's grounding ability in an image zoom- in tool, enabling it to actively gather information from the original image by calling tool functions in an agentic framework. As shown in Figure 1, the model adaptively generates image grounding coordinates and crops relevant regions, which are then concatenated into the ongoing reasoning trajectory. This allows an interleaved Multimodal Chain- of- Thought (iMCoT), where visual and textual reasoning are integrated seamlessly.
+
+In early attempts, we observe that the model is initially reluctant to use the image zoom- in tool. Besides, early exploration often results in poorly chosen zoom- in regions and low rewards, leading to instability in training dynamics. To address these issues, we propose a data selection mechanism to choose training samples based on their potential to encourage tool- calling behavior. Additionally, we
+
+design a reward strategy that assigns a conditional tool- usage bonus to the trajectories that successfully complete their tasks through tool calling. Our ablation and analysis show that the above two strategies help ensure the efficiency and accuracy of tool usage are properly optimized.
+
+Whereas we do not apply any supervised fine- tuning for intermediate steps, we observe the tool- calling dynamics evolve through three distinct stages during RL training: (1) initial exploration with limited effectiveness, followed by (2) aggressive yet successful usage, and finally (3) developing selective and efficient exploitation with high performance. The tendency demonstrates progressive mastery of visual reasoning capabilities with tool usage. Additionally, diverse iMCoT reasoning patterns emerge, such as visual search for small or hard- to- recognize objects, visual comparisons across different regions, visual confirmation to eliminate uncertainty, and hallucination mitigation through focusing on details. These diverse reasoning behaviors closely resemble human cognitive processes, thereby enhancing the system's overall multimodal capabilities.
+
+Experimental results show that DeepEyes can significantly boost performance on multiple visual perception and reasoning tasks. For high- resolution benchmarks, DeepEyes with a 7B model achieves an accuracy of  $90.1%$ $(+18.9%)$  on  $V^{*}$ , and improves HR- Bench- 4K and HR- Bench- 8K by  $6.3%$  and  $7.3%$ , respectively. In addition, DeepEyes also improves multimodal capabilities on a wide range of tasks such as visual grounding, hallucination mitigation, and math problem solving.
+
+The main contributions are summarized as follows:
+
