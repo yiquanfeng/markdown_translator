@@ -1,10 +1,10 @@
 from typing import List
 from markdown_it import MarkdownIt
+from openai import OpenAI
 
 class Tokens():
     def __init__(self) -> None:
         pass
-    
     def extract(self, filename: str):
         with open(filename, 'r', encoding='utf-8') as f:
             content = f.read()
@@ -163,6 +163,24 @@ class Tokens():
         # join with double newlines between block elements for readability
         return '\n\n'.join([ln for ln in out_lines if ln is not None])
 
+def translate(content:str):
+    client = OpenAI(
+        base_url='https://api.siliconflow.cn/v1',
+        api_key='xxx your api key in siliconflow'
+    )
+
+    response = client.chat.completions.create(
+        model="Qwen/Qwen3-14B",
+        messages=[
+            {"role": "system", "content": "你是一个对于英译中的高手，请翻译以下文本，且只返回翻译之后的结果，不包含其他任何信息"},
+            {"role": "user", "content": content}
+        ]
+    )
+    print(response.choices[0].message.content)
+    return response.choices[0].message.content
+
+
+
 if __name__ == '__main__':
     token_processor = Tokens()
     tokens = token_processor.extract('test.md')
@@ -173,18 +191,13 @@ if __name__ == '__main__':
             type_list.append(tokens[i].type)
         
         if tokens[i].type == 'inline':
-            if tokens[i].children:
-                print(tokens[i].children)
-
-            old_content = tokens[i].content
-            if old_content:
-                tokens[i].content = old_content + "_translated"
+            text_token = tokens[i].children[0]
+            old_content = tokens[i].children[0].content
+            if text_token.type == 'text':
+                tokens[i].children[0].content = translate(old_content)
         i+=1
-    # print(tokens)
+
     md = token_processor.tokens_to_file(tokens)
     with open('translated.md', 'w', encoding='utf-8') as f:
         f.write(md)
-
-    
-
     
