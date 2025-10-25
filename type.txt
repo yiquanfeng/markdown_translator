@@ -1,0 +1,1 @@
+['heading_open', 'inline', 'heading_close', 'paragraph_open', 'paragraph_close', 'bullet_list_open', 'list_item_open', 'list_item_close', 'bullet_list_close', 'html_block']
